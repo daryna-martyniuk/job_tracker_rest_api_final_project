@@ -18,6 +18,7 @@ public class JobApplication
     public Company? Company { get; } = null;
     public ICollection<ApplicationSkill> ApplicationSkills { get; } = null;
     public ICollection<ApplicationDocument>? Documents { get; } = null;
+    public ICollection<ApplicationStatusHistory>? StatusHistory { get; } = null;
     
     private  JobApplication(
         JobApplicationId id,
@@ -83,6 +84,11 @@ public class JobApplication
         WorkFormat = workFormat;
         EmploymentType = employmentType;
         Attributes = attributes ?? ApplicationAttributes.Empty();
+        UpdatedAt = DateTime.UtcNow;
+    }
+    public void ChangeStatus(ApplicationStatus status)
+    {
+        Status = status;
         UpdatedAt = DateTime.UtcNow;
     }
 }

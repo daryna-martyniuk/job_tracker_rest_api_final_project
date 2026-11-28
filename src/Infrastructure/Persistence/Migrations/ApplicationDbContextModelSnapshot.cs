@@ -80,6 +80,40 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("application_skills", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Applications.ApplicationStatusHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("comment");
+
+                    b.Property<Guid>("JobApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_application_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_application_status_histories");
+
+                    b.HasIndex("JobApplicationId")
+                        .HasDatabaseName("ix_application_status_histories_job_application_id");
+
+                    b.ToTable("application_status_histories", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Applications.JobApplication", b =>
                 {
                     b.Property<Guid>("Id")
@@ -236,6 +270,16 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Skill");
                 });
 
+            modelBuilder.Entity("Domain.Applications.ApplicationStatusHistory", b =>
+                {
+                    b.HasOne("Domain.Applications.JobApplication", null)
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_application_status_histories_job_applications_job_applicati");
+                });
+
             modelBuilder.Entity("Domain.Applications.JobApplication", b =>
                 {
                     b.HasOne("Domain.Companies.Company", "Company")
@@ -297,6 +341,8 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("ApplicationSkills");
 
                     b.Navigation("Documents");
+
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("Domain.Skills.Skill", b =>
