@@ -1,4 +1,7 @@
 ﻿using System;
+using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
+using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +22,15 @@ public static class ConfigurePersistenceServices
                 .UseSnakeCaseNamingConvention());
 
         services.AddScoped<ApplicationDbContextInitializer>();
+        services.AddRepositories();
         
         return services;
+    }
+    
+    private static void AddRepositories(this IServiceCollection services)
+    {
+        services.AddScoped<SkillRepository>();
+        services.AddScoped<ISkillRepository>(provider => provider.GetRequiredService<SkillRepository>());
+        services.AddScoped<ISkillQueries>(provider => provider.GetRequiredService<SkillRepository>());
     }
 }
