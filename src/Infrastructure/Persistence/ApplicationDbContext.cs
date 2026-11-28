@@ -12,6 +12,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Skill> Skills => Set<Skill>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<ApplicationSkill> ApplicationSkills => Set<ApplicationSkill>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

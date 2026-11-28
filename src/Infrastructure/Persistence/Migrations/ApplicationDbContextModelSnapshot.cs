@@ -22,6 +22,25 @@ namespace Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Applications.ApplicationSkill", b =>
+                {
+                    b.Property<Guid>("JobApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_application_id");
+
+                    b.Property<Guid>("SkillId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("skill_id");
+
+                    b.HasKey("JobApplicationId", "SkillId")
+                        .HasName("pk_application_skills");
+
+                    b.HasIndex("SkillId")
+                        .HasDatabaseName("ix_application_skills_skill_id");
+
+                    b.ToTable("application_skills", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Applications.JobApplication", b =>
                 {
                     b.Property<Guid>("Id")
@@ -147,6 +166,27 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("skills", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Applications.ApplicationSkill", b =>
+                {
+                    b.HasOne("Domain.Applications.JobApplication", "JobApplication")
+                        .WithMany("ApplicationSkills")
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_application_skills_job_applications_job_application_id");
+
+                    b.HasOne("Domain.Skills.Skill", "Skill")
+                        .WithMany("ApplicationSkills")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_application_skills_skills_skill_id");
+
+                    b.Navigation("JobApplication");
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("Domain.Applications.JobApplication", b =>
                 {
                     b.HasOne("Domain.Companies.Company", "Company")
@@ -201,6 +241,16 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("Domain.Applications.JobApplication", b =>
+                {
+                    b.Navigation("ApplicationSkills");
+                });
+
+            modelBuilder.Entity("Domain.Skills.Skill", b =>
+                {
+                    b.Navigation("ApplicationSkills");
                 });
 #pragma warning restore 612, 618
         }

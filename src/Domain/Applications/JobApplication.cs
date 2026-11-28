@@ -16,6 +16,7 @@ public class JobApplication
     public DateTime? UpdatedAt { get; private set; }
     public ApplicationAttributes Attributes { get; private set; } = ApplicationAttributes.Empty();
     public Company? Company { get; } = null;
+    public ICollection<ApplicationSkill> ApplicationSkills { get; } = null;
     
     private  JobApplication(
         JobApplicationId id,

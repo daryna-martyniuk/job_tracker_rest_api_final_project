@@ -1,10 +1,14 @@
-﻿namespace Domain.Skills;
+﻿using Domain.Applications;
+
+namespace Domain.Skills;
 
 public class Skill
 {
     public SkillId Id { get; }
     public string Name { get; }
     public DateTime CreatedAt { get; }
+
+    public ICollection<ApplicationSkill> ApplicationSkills { get; } = null;
 
     private Skill(SkillId id, string name, DateTime createdAt)
     {
