@@ -22,6 +22,45 @@ namespace Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Applications.ApplicationDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<Guid>("JobApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_application_id");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("original_name");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.HasKey("Id")
+                        .HasName("pk_application_documents");
+
+                    b.HasIndex("JobApplicationId")
+                        .HasDatabaseName("ix_application_documents_job_application_id");
+
+                    b.ToTable("application_documents", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Applications.ApplicationSkill", b =>
                 {
                     b.Property<Guid>("JobApplicationId")
@@ -166,6 +205,16 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("skills", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Applications.ApplicationDocument", b =>
+                {
+                    b.HasOne("Domain.Applications.JobApplication", null)
+                        .WithMany("Documents")
+                        .HasForeignKey("JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_application_documents_job_applications_job_application_id");
+                });
+
             modelBuilder.Entity("Domain.Applications.ApplicationSkill", b =>
                 {
                     b.HasOne("Domain.Applications.JobApplication", "JobApplication")
@@ -246,6 +295,8 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Applications.JobApplication", b =>
                 {
                     b.Navigation("ApplicationSkills");
+
+                    b.Navigation("Documents");
                 });
 
             modelBuilder.Entity("Domain.Skills.Skill", b =>

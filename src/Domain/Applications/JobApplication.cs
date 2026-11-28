@@ -17,6 +17,7 @@ public class JobApplication
     public ApplicationAttributes Attributes { get; private set; } = ApplicationAttributes.Empty();
     public Company? Company { get; } = null;
     public ICollection<ApplicationSkill> ApplicationSkills { get; } = null;
+    public ICollection<ApplicationDocument>? Documents { get; } = null;
     
     private  JobApplication(
         JobApplicationId id,
