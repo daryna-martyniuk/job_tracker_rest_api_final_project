@@ -32,5 +32,9 @@ public static class ConfigurePersistenceServices
         services.AddScoped<SkillRepository>();
         services.AddScoped<ISkillRepository>(provider => provider.GetRequiredService<SkillRepository>());
         services.AddScoped<ISkillQueries>(provider => provider.GetRequiredService<SkillRepository>());
+        
+        services.AddScoped<CompanyRepository>();
+        services.AddScoped<ICompanyRepository>(provider => provider.GetRequiredService<CompanyRepository>());
+        services.AddScoped<ICompanyQueries>(provider => provider.GetRequiredService<CompanyRepository>());
     }
 }
