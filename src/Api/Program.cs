@@ -1,22 +1,30 @@
+using Api.Modules;
 using Infrastructure;
 using Infrastructure.Persistence;
 using Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.SetupServices();
 
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+if (app.Environment.IsDevelopment())
 {
-    await scope.ServiceProvider
-        .GetRequiredService<ApplicationDbContextInitializer>()
-        .InitialiseAsync();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
+
+await app.InitializeDatabaseAsync();
+
+app.UseCors();
+app.MapControllers();
 
 app.Run();
 
