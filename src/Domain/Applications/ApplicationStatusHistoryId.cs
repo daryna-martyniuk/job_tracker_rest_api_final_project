@@ -2,7 +2,7 @@
 
 public record ApplicationStatusHistoryId(Guid Value)
 {
-    public static ApplicationDocumentId New() => new ApplicationDocumentId(Guid.NewGuid());
-    public static ApplicationDocumentId Empty => new ApplicationDocumentId(Guid.Empty);
+    public static ApplicationStatusHistoryId New() => new(Guid.NewGuid());
+    public static ApplicationStatusHistoryId Empty() => new(Guid.Empty);
     public override string ToString() => Value.ToString();
 }

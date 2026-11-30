@@ -16,8 +16,6 @@ public class ApplicationSkill
         SkillId = skillId;
     }
 
-    public static ApplicationSkill Create(JobApplicationId jobApplicationId, SkillId skillId)
-    {
-        return new ApplicationSkill(jobApplicationId, skillId);
-    }
+    public static ApplicationSkill New(JobApplicationId jobApplicationId, SkillId skillId)
+        => new(jobApplicationId, skillId);
 }

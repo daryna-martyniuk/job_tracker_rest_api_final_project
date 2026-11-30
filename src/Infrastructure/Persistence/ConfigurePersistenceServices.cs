@@ -1,7 +1,9 @@
 ﻿using System;
+using Application.Common.Interfaces.Common;
 using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,5 +38,10 @@ public static class ConfigurePersistenceServices
         services.AddScoped<CompanyRepository>();
         services.AddScoped<ICompanyRepository>(provider => provider.GetRequiredService<CompanyRepository>());
         services.AddScoped<ICompanyQueries>(provider => provider.GetRequiredService<CompanyRepository>());
+        
+        services.AddScoped<JobApplicationRepository>();
+        services.AddScoped<IJobApplicationRepository>(provider => provider.GetRequiredService<JobApplicationRepository>());
+        services.AddScoped<IJobApplicationQueries>(provider => provider.GetRequiredService<JobApplicationRepository>());
+        services.AddScoped<ITransactionProvider, TransactionProvider>();
     }
 }
