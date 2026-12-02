@@ -97,6 +97,31 @@ public class JobApplicationsController(
             _ => NoContent(),
             e => e.ToObjectResult());
     }
+    
+    [HttpPost("{id:guid}/images")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<ApplicationDocumentDto>> UploadImage(
+        Guid id,
+        IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        await using var stream = file.OpenReadStream();
+
+        var input = new UploadApplicationDocumentCommand
+        {
+            JobApplicationId = id,
+            OriginalName = Path.GetFileName(file.FileName),
+            ContentType = file.ContentType,
+            SizeBytes = file.Length,
+            Content = stream
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<ApplicationDocumentDto>>(
+            d => StatusCode(StatusCodes.Status201Created, ApplicationDocumentDto.FromDomainModel(d)),
+            e => e.ToObjectResult());
+    }
 
     private async Task<Option<JobApplicationDto>> LoadDto(
         JobApplicationId id,

@@ -32,10 +32,9 @@ public class ApplicationDocument
         JobApplicationId jobApplicationId,
         string originalName,
         string contentType,
-        long sizeBytes,
-        DateTime uploadedAt
+        long sizeBytes
     )
     {
-        return new ApplicationDocument(id, jobApplicationId, originalName, contentType, sizeBytes, uploadedAt);
+        return new ApplicationDocument(id, jobApplicationId, originalName, contentType, sizeBytes, DateTime.UtcNow);
     }
 }

@@ -20,7 +20,7 @@ public class DeleteJobApplicationCommandValidator : AbstractValidator<DeleteJobA
     }
 }
 
-public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applicationRepository)
+public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applicationRepository, IFileStorage fileStorage)
     : IRequestHandler<DeleteJobApplicationCommand, Either<JobApplicationException, JobApplication>>
 {
     public async Task<Either<JobApplicationException, JobApplication>> Handle(
@@ -42,7 +42,7 @@ public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applic
         try
         {
             await applicationRepository.Delete(application, cancellationToken);
-
+            await fileStorage.DeleteDirectory(application.Id.ToString(), cancellationToken);
             return application;
         }
         catch (Exception exception)

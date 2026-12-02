@@ -1,4 +1,5 @@
 ﻿using Application.Common.Interfaces.Common;
+using Application.Common.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
@@ -14,6 +15,7 @@ public static class ConfigureInfrastructureServices
     {
         services.AddPersistenceServices(configuration);
         services.AddScoped<IEmailSendingService, LoggingEmailSendingService>();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
         
         return services;
     }
