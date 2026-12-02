@@ -13,4 +13,17 @@ public interface IJobApplicationRepository
         IReadOnlyCollection<SkillId> skillIds, 
         ApplicationStatusHistory firstStatus,
         CancellationToken cancellationToken);
+    
+    Task<JobApplication> Update(JobApplication jobApplication,
+        IReadOnlyCollection<SkillId> skillIds,
+        CancellationToken cancellationToken);
+    
+    Task<JobApplication> UpdateStatus(
+        JobApplication application,
+        ApplicationStatusHistory history,
+        CancellationToken cancellationToken);
+
+    Task<ApplicationDocument> AddDocument(ApplicationDocument document, CancellationToken cancellationToken);
+
+    Task Delete(JobApplication application, CancellationToken cancellationToken);
 }

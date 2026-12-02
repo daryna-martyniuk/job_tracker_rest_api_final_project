@@ -60,6 +60,44 @@ public class JobApplicationsController(
             e => e.ToObjectResult());
     }
 
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<JobApplicationDto>> UpdateApplication(
+        Guid id,
+        [FromBody] UpdateJobApplicationDto request,
+        CancellationToken cancellationToken)
+    {
+        var input = new UpdateJobApplicationCommand
+        {
+            JobApplicationId = id,
+            Title = request.Title,
+            Description = request.Description,
+            WorkFormat = request.WorkFormat,
+            EmploymentType = request.EmploymentType,
+            Attributes = request.Attributes is null
+                ? null
+                : ApplicationAttributesDto.ToDomainModel(request.Attributes),
+            SkillIds = request.SkillIds
+        };
+        var result = await sender.Send(input, cancellationToken);
+        return await result.MatchAsync<ActionResult<JobApplicationDto>>(
+            a => ToOkResult(a, cancellationToken),
+            e => e.ToObjectResult());
+
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteApplication(Guid id, CancellationToken cancellationToken)
+    {
+        var input = new DeleteJobApplicationCommand
+        {
+            JobApplicationId = id
+        };
+        var result = await sender.Send(input, cancellationToken);
+        return result.Match<IActionResult>(
+            _ => NoContent(),
+            e => e.ToObjectResult());
+    }
+
     private async Task<Option<JobApplicationDto>> LoadDto(
         JobApplicationId id,
         CancellationToken cancellationToken)
@@ -77,6 +115,17 @@ public class JobApplicationsController(
 
         return dto.Match<ActionResult<JobApplicationDto>>(
             d => CreatedAtAction(nameof(GetApplication), new { id = d.Id }, d),
+            () => NotFound());
+    }
+    
+    private async Task<ActionResult<JobApplicationDto>> ToOkResult(
+        JobApplication application,
+        CancellationToken cancellationToken)
+    {
+        var dto = await LoadDto(application.Id, cancellationToken);
+
+        return dto.Match<ActionResult<JobApplicationDto>>(
+            d => d,
             () => NotFound());
     }
 }

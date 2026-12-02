@@ -73,4 +73,54 @@ public class JobApplicationRepository(ApplicationDbContext context)
 
        return jobApplication;
     }
+
+    public async Task<JobApplication> Update(JobApplication jobApplication,
+        IReadOnlyCollection<SkillId> skillIds,
+        CancellationToken cancellationToken)
+    {
+        var currentLinks = await context.ApplicationSkills
+            .Where(x => x.JobApplicationId == jobApplication.Id)
+            .ToListAsync(cancellationToken);
+
+        var linksToRemove = currentLinks
+            .Where(link => !skillIds.Contains(link.SkillId))
+            .ToList();
+
+        var linksToAdd = skillIds
+            .Where(skillId => currentLinks.All(link => link.SkillId != skillId))
+            .Select(skillId => ApplicationSkill.New(jobApplication.Id, skillId))
+            .ToList();
+        
+        context.ApplicationSkills.RemoveRange(linksToRemove);
+        await context.ApplicationSkills.AddRangeAsync(linksToAdd, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+        return jobApplication;
+    }
+    
+    public async Task<JobApplication> UpdateStatus(
+        JobApplication application,
+        ApplicationStatusHistory history,
+        CancellationToken cancellationToken)
+    {
+        await context.ApplicationStatusHistories.AddAsync(history, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return application;
+    }
+
+    public async Task<ApplicationDocument> AddDocument(
+        ApplicationDocument document,
+        CancellationToken cancellationToken)
+    {
+        await context.ApplicationDocuments.AddAsync(document, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return document;
+    }
+
+    public async Task Delete(JobApplication application, CancellationToken cancellationToken)
+    {
+        context.JobApplications.Remove(application);
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

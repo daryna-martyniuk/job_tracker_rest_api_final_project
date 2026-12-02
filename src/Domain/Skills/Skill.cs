@@ -8,7 +8,7 @@ public class Skill
     public string Name { get; }
     public DateTime CreatedAt { get; }
 
-    public ICollection<ApplicationSkill> ApplicationSkills { get; } = null;
+    public ICollection<ApplicationSkill>? ApplicationSkills { get; } = null;
 
     private Skill(SkillId id, string name, DateTime createdAt)
     {
