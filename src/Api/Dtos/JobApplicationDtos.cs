@@ -120,3 +120,7 @@ public record UpdateJobApplicationDto(
     [property: JsonConverter(typeof(JsonStringEnumConverter))] EmploymentType? EmploymentType,
     ApplicationAttributesDto? Attributes,
     List<Guid> SkillIds);
+
+public record ChangeApplicationStatusDto(
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus Status,
+    string? Comment);

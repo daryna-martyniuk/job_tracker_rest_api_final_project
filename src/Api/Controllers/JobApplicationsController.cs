@@ -98,7 +98,7 @@ public class JobApplicationsController(
             e => e.ToObjectResult());
     }
     
-    [HttpPost("{id:guid}/images")]
+    [HttpPost("{id:guid}/documents")]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<ApplicationDocumentDto>> UploadImage(
         Guid id,
@@ -120,6 +120,25 @@ public class JobApplicationsController(
 
         return result.Match<ActionResult<ApplicationDocumentDto>>(
             d => StatusCode(StatusCodes.Status201Created, ApplicationDocumentDto.FromDomainModel(d)),
+            e => e.ToObjectResult());
+    }
+
+    [HttpPatch("{id:guid}/status")]
+    public async Task<ActionResult<JobApplicationDto>> ChangeStatus(
+        Guid id,
+        [FromBody] ChangeApplicationStatusDto request,
+        CancellationToken cancellationToken)
+    {
+        var input = new ChangeApplicationStatusCommand
+        {
+            JobApplicationId = id,
+            Status = request.Status,
+            Comment = request.Comment
+        };
+        
+        var result = await sender.Send(input, cancellationToken);
+        return await result.MatchAsync<ActionResult<JobApplicationDto>>(
+            a => ToOkResult(a, cancellationToken),
             e => e.ToObjectResult());
     }
 
