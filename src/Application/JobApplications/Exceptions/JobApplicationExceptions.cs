@@ -33,3 +33,13 @@ public class JobApplicationCompanyNotFoundException(JobApplicationId jobApplicat
 
 public class JobApplicationUnhandledException(JobApplicationId jobApplicationId, Exception? innerException = null)
     : JobApplicationException(jobApplicationId, $"Unhandled exception under id {jobApplicationId}", innerException);
+
+public class JobApplicationDocumentAlreadyExistsException(
+    JobApplicationId jobApplicationId,
+    ApplicationDocumentId documentId)
+    : JobApplicationException(
+        jobApplicationId,
+        $"Document with the same content already exists under id {documentId}")
+{
+    public ApplicationDocumentId DocumentId { get; } = documentId;
+}

@@ -12,6 +12,7 @@ public static class JobApplicationErrorFactory
             StatusCode = error switch
             {
                 JobApplicationAlreadyExistsException => StatusCodes.Status409Conflict,
+                JobApplicationDocumentAlreadyExistsException => StatusCodes.Status409Conflict,
                 JobApplicationNotFoundException => StatusCodes.Status404NotFound,
                 JobApplicationSkillsNotFoundException => StatusCodes.Status404NotFound,
                 JobApplicationCompanyNotFoundException => StatusCodes.Status404NotFound,

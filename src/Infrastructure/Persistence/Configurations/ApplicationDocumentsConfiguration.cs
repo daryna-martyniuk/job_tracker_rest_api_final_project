@@ -35,5 +35,10 @@ public class ApplicationDocumentsConfiguration : IEntityTypeConfiguration<Applic
             .WithMany(x => x.Documents)
             .HasForeignKey(x => x.JobApplicationId)
             .OnDelete(DeleteBehavior.Cascade);
+        
+        builder.Property(x => x.Hash)
+            .HasColumnType("varchar(64)")
+            .IsRequired();
+        builder.HasIndex(x => new { x.JobApplicationId, x.Hash }).IsUnique();
     }
 }

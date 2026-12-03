@@ -7,8 +7,9 @@ public class ApplicationDocument
     public string OriginalName { get; }
     public string ContentType { get; }
     public long SizeBytes { get; }
+    public string Hash { get; }
     public DateTime UploadedAt { get; }
-    public string FilePath => $"{{JobApplicationId}}/{Id}{Path.GetExtension(OriginalName)}";
+    public string FilePath => $"{JobApplicationId}/{Id}{Path.GetExtension(OriginalName)}";
 
     private ApplicationDocument(
         ApplicationDocumentId id,
@@ -16,6 +17,7 @@ public class ApplicationDocument
         string originalName,
         string contentType,
         long sizeBytes,
+        string hash,
         DateTime uploadedAt
     )
     {
@@ -24,6 +26,7 @@ public class ApplicationDocument
         OriginalName = originalName;
         ContentType = contentType;
         SizeBytes = sizeBytes;
+        Hash = hash;
         UploadedAt = uploadedAt;
     }
 
@@ -32,9 +35,10 @@ public class ApplicationDocument
         JobApplicationId jobApplicationId,
         string originalName,
         string contentType,
-        long sizeBytes
+        long sizeBytes,
+        string hash
     )
     {
-        return new ApplicationDocument(id, jobApplicationId, originalName, contentType, sizeBytes, DateTime.UtcNow);
+        return new ApplicationDocument(id, jobApplicationId, originalName, contentType, sizeBytes, hash, DateTime.UtcNow);
     }
 }

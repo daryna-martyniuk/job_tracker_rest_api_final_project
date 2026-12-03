@@ -4,6 +4,7 @@ using Domain.Applications;
 using FluentValidation;
 using LanguageExt;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Application.JobApplications.Commands;
 
@@ -20,7 +21,9 @@ public class DeleteJobApplicationCommandValidator : AbstractValidator<DeleteJobA
     }
 }
 
-public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applicationRepository, IFileStorage fileStorage)
+public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applicationRepository,
+    IFileStorage fileStorage,
+    ILogger<DeleteJobApplicationCommandHandler> logger)
     : IRequestHandler<DeleteJobApplicationCommand, Either<JobApplicationException, JobApplication>>
 {
     public async Task<Either<JobApplicationException, JobApplication>> Handle(
@@ -42,12 +45,25 @@ public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applic
         try
         {
             await applicationRepository.Delete(application, cancellationToken);
-            await fileStorage.DeleteDirectory(application.Id.ToString(), cancellationToken);
-            return application;
         }
         catch (Exception exception)
         {
             return new JobApplicationUnhandledException(application.Id, exception);
         }
+        await DeleteFiles(application.Id, cancellationToken);
+        return application;
     }
+
+    private async Task DeleteFiles(JobApplicationId jobApplicationId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await fileStorage.DeleteDirectory(jobApplicationId.ToString(), cancellationToken);
+        }
+        catch (Exception e)
+        {
+            logger.LogWarning(e, "Failed to delete files for job application {JobApplicationId}", jobApplicationId);
+        }
+    }
+    
 }

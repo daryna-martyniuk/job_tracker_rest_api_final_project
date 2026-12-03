@@ -1,4 +1,6 @@
-﻿using Application.Common.Interfaces.Common;
+﻿using System.Security.Cryptography;
+using Application.JobApplications.Exceptions;
+using Application.Common.Interfaces.Common;
 using Application.Common.Interfaces.Repositories;
 using Application.JobApplications.Exceptions;
 using Domain.Applications;
@@ -27,7 +29,10 @@ public class UploadApplicationDocumentCommandValidator : AbstractValidator<Uploa
         RuleFor(c => c.OriginalName).NotNull().MaximumLength(255);
         RuleFor(c => c.ContentType).NotNull().MaximumLength(100);
         RuleFor(x => x.SizeBytes).InclusiveBetween(1, MaxSizeByte);
-        RuleFor(x => x.Content).NotNull();
+        RuleFor(x => x.Content)
+            .NotNull()
+            .Must(stream => stream is {CanSeek: true})
+            .WithMessage("File stream must support seeking.");
     } 
 }
 
@@ -45,13 +50,35 @@ public class UploadApplicationDocumentCommandHandler(
         var application = await applicationRepository.GetById(applicationId, cancellationToken);
 
         return await application.MatchAsync(
-            a => SaveDocument(a, request, cancellationToken),
+            a => CheckDuplicates(a.Id, request, cancellationToken)
+                .BindAsync(contentHash => SaveDocument(a, request, contentHash, cancellationToken)),
             () => new JobApplicationNotFoundException(applicationId));
+    }
+
+    private async Task<Either<JobApplicationException, string>> CheckDuplicates(
+        JobApplicationId applicationId,
+        UploadApplicationDocumentCommand request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var contentHash = await ComputeHash(request.Content, cancellationToken);
+            var existing = await applicationRepository.GetDocumentByHash(applicationId, contentHash, cancellationToken);
+
+            return existing.Match<Either<JobApplicationException, string>>(
+                d => new JobApplicationDocumentAlreadyExistsException(applicationId, d.Id),
+                () => contentHash);
+        }
+        catch (Exception exception)
+        {
+            return new JobApplicationUnhandledException(applicationId, exception);
+        }
     }
 
     private async Task<Either<JobApplicationException, ApplicationDocument>> SaveDocument(
         JobApplication application,
         UploadApplicationDocumentCommand request,
+        string contentHash,
         CancellationToken cancellationToken)
     {
         await using var transaction = await transactionProvider.Begin(cancellationToken);
@@ -63,7 +90,8 @@ public class UploadApplicationDocumentCommandHandler(
                 application.Id,
                 request.OriginalName,
                 request.ContentType,
-                request.SizeBytes);
+                request.SizeBytes,
+                contentHash);
 
             await applicationRepository.AddDocument(document, cancellationToken);
             await fileStorage.Save(document.FilePath, request.Content, cancellationToken);
@@ -76,5 +104,13 @@ public class UploadApplicationDocumentCommandHandler(
             await transaction.Rollback(cancellationToken);
             return new JobApplicationUnhandledException(application.Id, exception);
         }
+    }
+
+    private static async Task<string> ComputeHash(Stream content, CancellationToken cancellationToken)
+    {
+        var hash = await SHA256.HashDataAsync(content, cancellationToken);
+        content.Seek(0, SeekOrigin.Begin);
+
+        return Convert.ToHexString(hash);
     }
 }

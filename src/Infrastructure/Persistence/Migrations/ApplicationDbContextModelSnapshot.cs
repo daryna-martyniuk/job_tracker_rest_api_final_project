@@ -33,6 +33,11 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(100)")
                         .HasColumnName("content_type");
 
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("hash");
+
                     b.Property<Guid>("JobApplicationId")
                         .HasColumnType("uuid")
                         .HasColumnName("job_application_id");
@@ -55,8 +60,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_application_documents");
 
-                    b.HasIndex("JobApplicationId")
-                        .HasDatabaseName("ix_application_documents_job_application_id");
+                    b.HasIndex("JobApplicationId", "Hash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_application_documents_job_application_id_hash");
 
                     b.ToTable("application_documents", (string)null);
                 });

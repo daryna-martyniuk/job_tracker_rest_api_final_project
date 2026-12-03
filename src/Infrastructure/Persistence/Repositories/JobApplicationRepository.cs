@@ -14,9 +14,11 @@ public class JobApplicationRepository(ApplicationDbContext context)
     {
         return await context.JobApplications
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Company)
-            .Include(x => x.ApplicationSkills)
-            .ThenInclude(x => x.Skill)
+            .Include(x => x.ApplicationSkills).ThenInclude(x => x.Skill)
+            .Include(x => x.Documents)
+            .Include(x => x.StatusHistory)
             .OrderByDescending(x => x.AppliedAt)
             .ThenByDescending(x => x.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -122,5 +124,15 @@ public class JobApplicationRepository(ApplicationDbContext context)
     {
         context.JobApplications.Remove(application);
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<Option<ApplicationDocument>> GetDocumentByHash(
+        JobApplicationId applicationId, string contentHash, CancellationToken cancellationToken)
+    {
+        var entity = await context.ApplicationDocuments
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                x => x.JobApplicationId == applicationId && x.Hash == contentHash, cancellationToken);
+        return entity ?? Option<ApplicationDocument>.None;
     }
 }
