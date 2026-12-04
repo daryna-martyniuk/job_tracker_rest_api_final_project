@@ -1,4 +1,5 @@
-﻿using Application.Common.Interfaces.Common;
+﻿using Application.Common.Extensions;
+using Application.Common.Interfaces.Common;
 using Application.Common.Interfaces.Repositories;
 using Application.JobApplications.Exceptions;
 using Domain.Applications;
@@ -49,7 +50,7 @@ public class UpdateJobApplicationCommandHandler(
         }
         catch (Exception exception)
         {
-            await transaction.Rollback(cancellationToken);
+            await transaction.TryRollback(cancellationToken);
 
             return new JobApplicationUnhandledException(new JobApplicationId(request.JobApplicationId), exception);
         }

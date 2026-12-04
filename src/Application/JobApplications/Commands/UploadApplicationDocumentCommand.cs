@@ -1,8 +1,8 @@
 ﻿using System.Security.Cryptography;
+using Application.Common.Extensions;
 using Application.JobApplications.Exceptions;
 using Application.Common.Interfaces.Common;
 using Application.Common.Interfaces.Repositories;
-using Application.JobApplications.Exceptions;
 using Domain.Applications;
 using FluentValidation;
 using LanguageExt;
@@ -107,7 +107,7 @@ public class UploadApplicationDocumentCommandHandler(
         }
         catch (Exception exception)
         {
-            await transaction.Rollback(cancellationToken);
+            await transaction.TryRollback(cancellationToken);
             return new JobApplicationUnhandledException(application.Id, exception);
         }
     }
