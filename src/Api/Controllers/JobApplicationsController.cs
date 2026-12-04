@@ -1,4 +1,5 @@
-﻿using Api.Dtos;
+﻿using Api.Common.Extensions;
+using Api.Dtos;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.JobApplications.Commands;
@@ -43,7 +44,7 @@ public class JobApplicationsController(
         {
             CompanyId = request.CompanyId,
             Title = request.Title,
-            Description = request.Description,
+            Description = request.Description.NullIfWhiteSpace(),
             AppliedAt = request.AppliedAt,
             WorkFormat = request.WorkFormat,
             EmploymentType = request.EmploymentType,
@@ -70,7 +71,7 @@ public class JobApplicationsController(
         {
             JobApplicationId = id,
             Title = request.Title,
-            Description = request.Description,
+            Description = request.Description.NullIfWhiteSpace(),
             WorkFormat = request.WorkFormat,
             EmploymentType = request.EmploymentType,
             Attributes = request.Attributes is null

@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using Api.Common.Extensions;
 using Domain.Applications;
 
 namespace Api.Dtos;
@@ -30,9 +31,9 @@ public record ApplicationAttributesDto
             attributes.SalaryMin,
             attributes.SalaryMax,
             attributes.Currency,
-            attributes.Location,
-            attributes.Source,
-            attributes.VacancyUrl,
+            attributes.Location.NullIfWhiteSpace(),
+            attributes.Source.NullIfWhiteSpace(),
+            attributes.VacancyUrl.NullIfWhiteSpace(),
             attributes.Priority,
             attributes.ResponseDeadline);
 }

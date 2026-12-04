@@ -1,4 +1,5 @@
-﻿using Application.JobApplications.Validators;
+﻿using Application.Common.Validation;
+using Application.JobApplications.Validators;
 using FluentValidation;
 
 namespace Application.JobApplications.Commands;
@@ -9,7 +10,12 @@ public class CreateJobApplicationCommandValidator : AbstractValidator<CreateJobA
     {
         RuleFor(x => x.CompanyId).NotEqual(Guid.Empty);
 
-        RuleFor(x => x.Title).NotEmpty().MinimumLength(3).MaximumLength(255);
+        RuleFor(x => x.Title)
+            .NotEmpty()
+            .MinimumLength(3)
+            .MaximumLength(255)
+            .Must(TextValidation.HasNoOuterWhitespaces)
+            .WithMessage("Title must not start or end with whitespaces");;
 
         RuleFor(x => x.Description!)
             .MinimumLength(3)

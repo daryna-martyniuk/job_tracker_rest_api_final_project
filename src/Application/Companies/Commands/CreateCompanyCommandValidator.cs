@@ -7,7 +7,11 @@ public class CreateCompanyCommandValidator : AbstractValidator<CreateCompanyComm
 {
     public CreateCompanyCommandValidator()
     {
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(255);
+        RuleFor(x => x.Name)
+            .NotEmpty()
+            .MaximumLength(255)
+            .Must(TextValidation.HasNoOuterWhitespaces)
+            .WithMessage("Title must not start or end with whitespaces");
         
         RuleFor(x => x.Website!)
             .MaximumLength(500)

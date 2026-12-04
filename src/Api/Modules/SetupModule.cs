@@ -1,4 +1,5 @@
 ﻿using Api.Modules.Errors;
+using Api.Modules.Filters;
 
 namespace Api.Modules;
 
@@ -6,7 +7,11 @@ public static class SetupModule
 {
     public static void SetupServices(this IServiceCollection services)
     {
-        services.AddControllers(options => options.Filters.Add<ValidationExceptionFilter>());
+        services.AddControllers(options =>
+        {
+            options.Filters.Add<ValidationExceptionFilter>();
+            options.Filters.Add<EmptyGuidFilter>();
+        });
         services.AddCors();
     }
 

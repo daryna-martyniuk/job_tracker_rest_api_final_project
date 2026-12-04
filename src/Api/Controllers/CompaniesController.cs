@@ -1,4 +1,5 @@
-﻿using Api.Dtos;
+﻿using Api.Common.Extensions;
+using Api.Dtos;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.Companies.Commands;
@@ -36,8 +37,8 @@ public class CompaniesController(ISender sender, ICompanyQueries companyQueries)
         var input = new CreateCompanyCommand
         {
             Name = request.Name,
-            Website = request.Website,
-            Notes = request.Notes
+            Website = request.Website.NullIfWhiteSpace(),
+            Notes = request.Notes.NullIfWhiteSpace()
         };
         var result = await sender.Send(input, cancellationToken);
         
