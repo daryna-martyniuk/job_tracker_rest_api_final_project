@@ -135,4 +135,23 @@ public class JobApplicationRepository(ApplicationDbContext context)
                 x => x.JobApplicationId == applicationId && x.Hash == contentHash, cancellationToken);
         return entity ?? Option<ApplicationDocument>.None;
     }
+    public async Task<Option<ApplicationDocument>> GetDocument(
+        JobApplicationId applicationId,
+        ApplicationDocumentId documentId,
+        CancellationToken cancellationToken)
+    {
+        var entity = await context.ApplicationDocuments
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                x => x.Id == documentId && x.JobApplicationId == applicationId,
+                cancellationToken);
+
+        return entity ?? Option<ApplicationDocument>.None;
+    }
+
+    public async Task DeleteDocument(ApplicationDocument document, CancellationToken cancellationToken)
+    {
+        context.ApplicationDocuments.Remove(document);
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

@@ -13,6 +13,7 @@ public static class JobApplicationErrorFactory
             {
                 JobApplicationAlreadyExistsException => StatusCodes.Status409Conflict,
                 JobApplicationDocumentAlreadyExistsException => StatusCodes.Status409Conflict,
+                JobApplicationDocumentNotFoundException => StatusCodes.Status404NotFound,
                 JobApplicationNotFoundException => StatusCodes.Status404NotFound,
                 JobApplicationSkillsNotFoundException => StatusCodes.Status404NotFound,
                 JobApplicationCompanyNotFoundException => StatusCodes.Status404NotFound,

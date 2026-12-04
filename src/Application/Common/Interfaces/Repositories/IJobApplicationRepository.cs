@@ -24,7 +24,14 @@ public interface IJobApplicationRepository
         CancellationToken cancellationToken);
 
     Task<ApplicationDocument> AddDocument(ApplicationDocument document, CancellationToken cancellationToken);
+    
+    Task<Option<ApplicationDocument>> GetDocument(
+        JobApplicationId applicationId,
+        ApplicationDocumentId documentId,
+        CancellationToken cancellationToken);
 
+    Task DeleteDocument(ApplicationDocument document, CancellationToken cancellationToken);
+    
     Task Delete(JobApplication application, CancellationToken cancellationToken);
     
     Task<Option<ApplicationDocument>> GetDocumentByHash(

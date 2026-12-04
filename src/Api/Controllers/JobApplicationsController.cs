@@ -2,6 +2,7 @@
 using Api.Dtos;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
 using Application.JobApplications.Commands;
 using Domain.Applications;
 using LanguageExt;
@@ -14,7 +15,8 @@ namespace Api.Controllers;
 [ApiController]
 public class JobApplicationsController(
     ISender sender,
-    IJobApplicationQueries applicationQueries) : ControllerBase
+    IJobApplicationQueries applicationQueries,
+    IFileStorage fileStorage) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<JobApplicationDto>>> GetApplications(
@@ -99,9 +101,12 @@ public class JobApplicationsController(
             e => e.ToObjectResult());
     }
     
+    [HttpPost("{id:guid}/images")]
     [HttpPost("{id:guid}/documents")]
     [Consumes("multipart/form-data")]
-    public async Task<ActionResult<ApplicationDocumentDto>> UploadImage(
+    [DisableRequestSizeLimit]
+    [RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue)]
+    public async Task<ActionResult<ApplicationDocumentDto>> UploadFile(
         Guid id,
         IFormFile file,
         CancellationToken cancellationToken)
@@ -121,6 +126,48 @@ public class JobApplicationsController(
 
         return result.Match<ActionResult<ApplicationDocumentDto>>(
             d => StatusCode(StatusCodes.Status201Created, ApplicationDocumentDto.FromDomainModel(d)),
+            e => e.ToObjectResult());
+    }
+    
+    [HttpGet("{id:guid}/documents/{documentId:guid}")]
+    public async Task<IActionResult> DownloadDocument(
+        Guid id,
+        Guid documentId,
+        CancellationToken cancellationToken)
+    {
+        var document = await applicationQueries.GetDocument(
+            new JobApplicationId(id),
+            new ApplicationDocumentId(documentId),
+            cancellationToken);
+
+        return await document.MatchAsync<ApplicationDocument, IActionResult>(
+            async d =>
+            {
+                var stream = await fileStorage.Open(d.FilePath, cancellationToken);
+
+                return stream.Match<IActionResult>(
+                    s => File(s, d.ContentType, d.OriginalName),
+                    () => NotFound());
+            },
+            () => NotFound());
+    }
+
+    [HttpDelete("{id:guid}/documents/{documentId:guid}")]
+    public async Task<IActionResult> DeleteDocument(
+        Guid id,
+        Guid documentId,
+        CancellationToken cancellationToken)
+    {
+        var input = new DeleteApplicationDocumentCommand
+        {
+            JobApplicationId = id,
+            DocumentId = documentId
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<IActionResult>(
+            _ => NoContent(),
             e => e.ToObjectResult());
     }
 

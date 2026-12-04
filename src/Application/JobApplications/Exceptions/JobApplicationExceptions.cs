@@ -43,3 +43,12 @@ public class JobApplicationDocumentAlreadyExistsException(
 {
     public ApplicationDocumentId DocumentId { get; } = documentId;
 }
+public class JobApplicationDocumentNotFoundException(
+    JobApplicationId jobApplicationId,
+    ApplicationDocumentId documentId)
+    : JobApplicationException(
+        jobApplicationId,
+        $"Document not found under id {documentId}")
+{
+    public ApplicationDocumentId DocumentId { get; } = documentId;
+}

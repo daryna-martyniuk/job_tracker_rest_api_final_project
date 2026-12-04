@@ -1,4 +1,5 @@
 ﻿using Application.Common.Interfaces.Repositories;
+using LanguageExt;
 using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Services;
@@ -13,7 +14,29 @@ public class LocalFileStorage(IOptions<FileStorageSettings> options) : IFileStor
         await using var file = File.Create(fullPath);
         await content.CopyToAsync(file, cancellationToken);
     }
+    
+    public Task<Option<Stream>> Open(string path, CancellationToken cancellationToken)
+    {
+        var fullPath = ResolvePath(path);
 
+        Option<Stream> result = File.Exists(fullPath)
+            ? File.OpenRead(fullPath)
+            : Option<Stream>.None;
+
+        return Task.FromResult(result);
+    }
+    public Task Delete(string path, CancellationToken cancellationToken)
+    {
+        var fullPath = ResolvePath(path);
+
+        if (File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+        }
+
+        return Task.CompletedTask;
+    }
+    
     public Task DeleteDirectory(string directory, CancellationToken cancellationToken)
     {
         var fullPath = ResolvePath(directory);
