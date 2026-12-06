@@ -9,4 +9,7 @@ public static class CompaniesTestData
 
     public static Company SecondTestCompany()
         => Company.New(CompanyId.New(), "Globex", null, null);
+    
+    public static Company ThirdTestCompany()
+        => Company.New(CompanyId.New(), "Initech", null, null);
 }

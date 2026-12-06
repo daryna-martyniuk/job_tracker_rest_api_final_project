@@ -23,7 +23,7 @@ public class Company
         return new Company(id, name, website, notes, DateTime.UtcNow);
     }
 
-    public void UpdateDetasls(string name, string? website, string? notes)
+    public void UpdateDetails(string name, string? website, string? notes)
     {
         Name = name;
         Website = website;

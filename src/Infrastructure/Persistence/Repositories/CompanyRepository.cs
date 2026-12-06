@@ -41,4 +41,12 @@ public class CompanyRepository(ApplicationDbContext context) : ICompanyRepositor
 
         return company;
     }
+    
+    public async Task<Company> Update(Company company, CancellationToken cancellationToken)
+    {
+        context.Companies.Update(company);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return company;
+    }
 }

@@ -15,3 +15,5 @@ public record CompanyDto(
 }
 
 public record CreateCompanyDto(string Name, string? Website, string? Notes);
+
+public record UpdateCompanyDto(string Name, string? Website, string? Notes);

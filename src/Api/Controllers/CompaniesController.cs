@@ -46,4 +46,25 @@ public class CompaniesController(ISender sender, ICompanyQueries companyQueries)
             c => CreatedAtAction(nameof(GetCompany), new { id = c.Id.Value }, CompanyDto.FromDomainModel(c)),
             e => e.ToObjectResult());
     }
+    
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<CompanyDto>> UpdateCompany(
+        Guid id,
+        [FromBody] UpdateCompanyDto request,
+        CancellationToken cancellationToken)
+    {
+        var input = new UpdateCompanyCommand
+        {
+            CompanyId = id,
+            Name = request.Name,
+            Website = request.Website.NullIfWhiteSpace(),
+            Notes = request.Notes.NullIfWhiteSpace()
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<CompanyDto>>(
+            c => CompanyDto.FromDomainModel(c),
+            e => e.ToObjectResult());
+    }
 }
