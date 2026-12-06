@@ -34,7 +34,7 @@ public static class JobApplicationsTestData
         EmploymentType.FullTime,
         ApplicationAttributes.New(2000, 3000, Currency.Eur, "Lviv", "LinkedIn", null, 5, null));
 
-    private static JobApplication Create(
+    public static JobApplication Create(
         CompanyId companyId,
         string title,
         string description,
@@ -42,7 +42,8 @@ public static class JobApplicationsTestData
         WorkFormat? workFormat,
         EmploymentType? employmentType,
         ApplicationAttributes attributes,
-        ApplicationStatus status = ApplicationStatus.Applied)
+        ApplicationStatus status = ApplicationStatus.Applied,
+        DateTime? createdAt = null)
         => JobApplication.New(
             id: JobApplicationId.New(),
             companyId: companyId,
@@ -52,6 +53,6 @@ public static class JobApplicationsTestData
             workFormat: workFormat,
             employmentType: employmentType,
             appliedAt: appliedAt,
-            createdAt: DateTime.UtcNow,
+            createdAt: createdAt ?? DateTime.UtcNow,
             attributes: attributes);
 }

@@ -5,6 +5,8 @@ using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Application.JobApplications.Commands;
 using Domain.Applications;
+using Domain.Companies;
+using Domain.Skills;
 using LanguageExt;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -188,6 +190,28 @@ public class JobApplicationsController(
         return await result.MatchAsync<ActionResult<JobApplicationDto>>(
             a => ToOkResult(a, cancellationToken),
             e => e.ToObjectResult());
+    }
+    
+    [HttpPost("filter")]
+    public async Task<ActionResult<IReadOnlyList<JobApplicationDto>>> FilterApplications(
+        [FromBody] SearchJobApplicationDto request,
+        CancellationToken cancellationToken)
+    {
+        var applications = await applicationQueries.Filter(
+            title: request.Title,
+            description: request.Description,
+            companyId: request.CompanyId is null ? null : new CompanyId(request.CompanyId.Value),
+            skillId: request.SkillId is null ? null : new SkillId(request.SkillId.Value),
+            status: request.Status,
+            workFormat: request.WorkFormat,
+            employmentType: request.EmploymentType,
+            appliedAtFrom: request.AppliedAtFrom,
+            appliedAtTo: request.AppliedAtTo,
+            createdAtFrom: request.CreatedAtFrom.AsUtc(),
+            createdAtTo: request.CreatedAtTo.AsUtc(),
+            cancellationToken: cancellationToken);
+
+        return applications.Select(JobApplicationDto.FromDomainModel).ToList();
     }
 
     private async Task<Option<JobApplicationDto>> LoadDto(

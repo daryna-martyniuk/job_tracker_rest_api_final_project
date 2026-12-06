@@ -60,11 +60,11 @@ public class JobApplication
             companyId,
             title,
             description,
-            ApplicationStatus.Applied,
+            status,
             workFormat,
             employmentType,
             appliedAt,
-            DateTime.UtcNow);
+            createdAt);
 
         application.Attributes = attributes ?? ApplicationAttributes.Empty();
 

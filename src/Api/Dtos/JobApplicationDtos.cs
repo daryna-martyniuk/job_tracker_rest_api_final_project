@@ -125,3 +125,16 @@ public record UpdateJobApplicationDto(
 public record ChangeApplicationStatusDto(
     [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus Status,
     string? Comment);
+    
+public record SearchJobApplicationDto(
+    string? Title,
+    string? Description,
+    Guid? CompanyId,
+    Guid? SkillId,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus? Status,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] WorkFormat? WorkFormat,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] EmploymentType? EmploymentType,
+    DateOnly? AppliedAtFrom,
+    DateOnly? AppliedAtTo,
+    DateTime? CreatedAtFrom,
+    DateTime? CreatedAtTo);    
