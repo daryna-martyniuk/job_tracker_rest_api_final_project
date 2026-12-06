@@ -145,6 +145,20 @@ public class SkillsControllerTests : BaseIntegrationTest, IAsyncLifetime
         dtos.Should().NotBeNull();
         dtos!.Select(x => x.Id).Should().BeEquivalentTo(new[] { _secondTestSkill.Id.Value });
     }
+    
+    [Fact]
+    public async Task ShouldNotCreateSkillBecauseNameDiffersOnlyByCase()
+    {
+        // Arrange
+        var request = new CreateSkillDto(_secondTestSkill.Name.ToUpperInvariant());
+
+        // Act
+        var response = await Client.PostAsJsonAsync(_skillsRoute, request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await Context.Skills.CountAsync()).Should().Be(1);
+    }
 
     public async Task InitializeAsync()
     {

@@ -14,7 +14,7 @@ public class SkillsConfiguration :  IEntityTypeConfiguration<Skill>
             .ValueGeneratedNever();
         
         builder.Property(s => s.Name)
-            .HasColumnType("varchar(255)")
+            .HasColumnType("citext")
             .IsRequired();
         builder.HasIndex(s => s.Name).IsUnique();
         

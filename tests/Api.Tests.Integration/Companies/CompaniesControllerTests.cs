@@ -171,6 +171,20 @@ public class CompaniesControllerTests : BaseIntegrationTest, IAsyncLifetime
         companies.Should().NotBeNull();
         companies!.Select(x => x.Id).Should().BeEquivalentTo([_secondTestCompany.Id.Value]);
     }
+    
+    [Fact]
+    public async Task ShouldNotCreateCompanyBecauseNameDiffersOnlyByCase()
+    {
+        // Arrange
+        var request = new CreateCompanyDto(_secondTestCompany.Name.ToLowerInvariant(), null, null);
+
+        // Act
+        var response = await Client.PostAsJsonAsync("companies", request);
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await Context.Companies.CountAsync()).Should().Be(1);
+    }
 
     public async Task InitializeAsync()
     {

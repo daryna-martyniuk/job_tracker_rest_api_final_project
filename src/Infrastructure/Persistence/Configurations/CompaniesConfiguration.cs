@@ -14,7 +14,7 @@ public class CompaniesConfiguration : IEntityTypeConfiguration<Company>
             .ValueGeneratedNever();
         
         builder.Property(x => x.Name)
-            .HasColumnType("varchar(255)")
+            .HasColumnType("citext")
             .IsRequired();
         builder.HasIndex(x => x.Name)
             .IsUnique();
