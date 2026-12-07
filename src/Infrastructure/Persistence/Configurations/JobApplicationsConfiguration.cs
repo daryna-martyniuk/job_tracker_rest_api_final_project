@@ -32,15 +32,15 @@ public class JobApplicationsConfiguration : IEntityTypeConfiguration<JobApplicat
         
         builder.Property(x => x.Status)
             .HasColumnType("Varchar(32)")
-            .HasConversion<string>()
+            .HasConversion(x => x.ToString(), x => ApplicationStatus.From(x))
             .IsRequired();
         builder.Property(x => x.WorkFormat)
             .HasColumnType("varchar(32)")
-            .HasConversion<string>();
+            .HasConversion(x => x != null ? x.ToString() : null, x => x != null ? WorkFormat.From(x) : null);
 
         builder.Property(x => x.EmploymentType)
             .HasColumnType("varchar(32)")
-            .HasConversion<string>();
+            .HasConversion(x => x != null ? x.ToString() : null, x => x != null ? EmploymentType.From(x) : null);
         
         builder.Property(x => x.AppliedAt).IsRequired();
         builder.Property(x => x.CreatedAt)
@@ -53,7 +53,11 @@ public class JobApplicationsConfiguration : IEntityTypeConfiguration<JobApplicat
             atributesBuilder.ToJson("attributes");
             atributesBuilder.Property(x => x.SalaryMin).HasJsonPropertyName("salary_min");
             atributesBuilder.Property(x => x.SalaryMax).HasJsonPropertyName("salary_max");
-            atributesBuilder.Property(x => x.Currency).HasJsonPropertyName("currency");
+            atributesBuilder.Property(x => x.Currency)
+                .HasJsonPropertyName("currency")
+                .HasConversion(
+                    x => x != null ? x.ToString() : null,
+                    x => x != null ? Currency.From(x) : null);
             atributesBuilder.Property(x => x.Location).HasJsonPropertyName("location");
             atributesBuilder.Property(x => x.Source).HasJsonPropertyName("source");
             atributesBuilder.Property(x => x.VacancyUrl).HasJsonPropertyName("vacancy_url");

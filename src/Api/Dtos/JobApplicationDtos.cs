@@ -1,5 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 using Api.Common.Extensions;
+using Application.JobApplications.Commands;
 using Domain.Applications;
 
 namespace Api.Dtos;
@@ -8,7 +9,7 @@ public record ApplicationAttributesDto
 (
     int? SalaryMin,
     int? SalaryMax,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] Currency? Currency,
+    string? Currency,
     string? Location,
     string? Source,
     string? VacancyUrl,
@@ -19,15 +20,15 @@ public record ApplicationAttributesDto
         => new (
             attributes.SalaryMin,
             attributes.SalaryMax,
-            attributes.Currency,
+            attributes.Currency?.ToString(),
             attributes.Location,
             attributes.Source,
             attributes.VacancyUrl,
             attributes.Priority,
             attributes.ResponseDeadline);
             
-    public static ApplicationAttributes ToDomainModel(ApplicationAttributesDto attributes)
-        => ApplicationAttributes.New(
+    public static ApplicationAttributesCommandModel ToCommandModel(ApplicationAttributesDto attributes)
+        => new(
             attributes.SalaryMin,
             attributes.SalaryMax,
             attributes.Currency,
@@ -51,12 +52,12 @@ public record ApplicationDocumentDto(
 
 public record StatusHistoryDto(
     Guid Id,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus Status,
+    string Status,
     DateTime ChangedAt,
     string? Comment)
 {
     public static StatusHistoryDto FromDomainModel(ApplicationStatusHistory history)
-        => new(history.Id.Value, history.Status, history.ChangedAt, history.Comment);
+        => new(history.Id.Value, history.Status.ToString(), history.ChangedAt, history.Comment);
 }
 
 public record JobApplicationDto(
@@ -65,9 +66,9 @@ public record JobApplicationDto(
     string? CompanyName,
     string Title,
     string? Description,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus Status,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] WorkFormat? WorkFormat,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] EmploymentType? EmploymentType,
+    string Status,
+    string? WorkFormat,
+    string? EmploymentType,
     DateOnly AppliedAt,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -83,9 +84,9 @@ public record JobApplicationDto(
             application.Company?.Name,
             application.Title,
             application.Description,
-            application.Status,
-            application.WorkFormat,
-            application.EmploymentType,
+            application.Status.ToString(),
+            application.WorkFormat?.ToString(),
+            application.EmploymentType?.ToString(),
             application.AppliedAt,
             application.CreatedAt,
             application.UpdatedAt,
@@ -109,21 +110,21 @@ public record CreateJobApplicationDto(
     string Title,
     string? Description,
     DateOnly AppliedAt,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] WorkFormat? WorkFormat,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] EmploymentType? EmploymentType,
+    string? WorkFormat,
+    string? EmploymentType,
     ApplicationAttributesDto? Attributes,
     List<Guid> SkillIds);
 
 public record UpdateJobApplicationDto(
     string Title,
     string? Description,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] WorkFormat? WorkFormat,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] EmploymentType? EmploymentType,
+    string? WorkFormat,
+    string? EmploymentType,
     ApplicationAttributesDto? Attributes,
     List<Guid> SkillIds);
 
 public record ChangeApplicationStatusDto(
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus Status,
+    string Status,
     string? Comment);
     
 public record SearchJobApplicationDto(
@@ -131,9 +132,9 @@ public record SearchJobApplicationDto(
     string? Description,
     Guid? CompanyId,
     Guid? SkillId,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] ApplicationStatus? Status,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] WorkFormat? WorkFormat,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] EmploymentType? EmploymentType,
+    string? Status,
+    string? WorkFormat,
+    string? EmploymentType,
     DateOnly? AppliedAtFrom,
     DateOnly? AppliedAtTo,
     DateTime? CreatedAtFrom,

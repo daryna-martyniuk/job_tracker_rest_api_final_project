@@ -17,7 +17,7 @@ public class ApplicationStatusTests(IntegrationTestWebFactory factory) : Applica
     public async Task ShouldChangeStatus()
     {
         // Arrange
-        var request = new ChangeApplicationStatusDto(ApplicationStatus.Interview, "HR call on Thursday");
+        var request = new ChangeApplicationStatusDto("Interview", "HR call on Thursday");
 
         // Act
         var response = await Client.PatchAsJsonAsync(StatusRoute(ExistingApplication.Id), request);
@@ -27,7 +27,7 @@ public class ApplicationStatusTests(IntegrationTestWebFactory factory) : Applica
 
         var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>();
         dto.Should().NotBeNull();
-        dto!.Status.Should().Be(ApplicationStatus.Interview);
+        dto!.Status.Should().Be(ApplicationStatus.Interview.ToString());
         dto.StatusHistory.Should().HaveCount(2);
 
         var dbApplication = await Context.JobApplications
@@ -44,7 +44,7 @@ public class ApplicationStatusTests(IntegrationTestWebFactory factory) : Applica
     public async Task ShouldNotAddHistoryWhenStatusIsUnchanged()
     {
         // Arrange
-        var request = new ChangeApplicationStatusDto(ApplicationStatus.Applied, null);
+        var request = new ChangeApplicationStatusDto("Applied", null);
 
         // Act
         var response = await Client.PatchAsJsonAsync(StatusRoute(ExistingApplication.Id), request);
@@ -60,7 +60,7 @@ public class ApplicationStatusTests(IntegrationTestWebFactory factory) : Applica
     public async Task ShouldNotChangeStatusBecauseStatusIsInvalid()
     {
         // Arrange
-        var request = new ChangeApplicationStatusDto((ApplicationStatus)99, null);
+        var request = new ChangeApplicationStatusDto("Unknown", null);
 
         // Act
         var response = await Client.PatchAsJsonAsync(StatusRoute(ExistingApplication.Id), request);
@@ -76,7 +76,7 @@ public class ApplicationStatusTests(IntegrationTestWebFactory factory) : Applica
     public async Task ShouldNotChangeStatusBecauseApplicationNotFound()
     {
         // Arrange
-        var request = new ChangeApplicationStatusDto(ApplicationStatus.Offer, null);
+        var request = new ChangeApplicationStatusDto("Offer", null);
 
         // Act
         var response = await Client.PatchAsJsonAsync($"applications/{Guid.NewGuid()}/status", request);

@@ -20,7 +20,7 @@ public class ApplicationStatusHistoriesConfiguration : IEntityTypeConfiguration<
         
         builder.Property(x => x.Status)
             .HasColumnType("varchar(32)")
-            .HasConversion<string>()
+            .HasConversion(x => x.ToString(), x => ApplicationStatus.From(x))
             .IsRequired();
 
         builder.Property(x => x.ChangedAt)

@@ -10,7 +10,7 @@ namespace Application.JobApplications.Commands;
 public record ChangeApplicationStatusCommand : IRequest<Either<JobApplicationException, JobApplication>>
 {
     public required Guid JobApplicationId { get; init; }
-    public required ApplicationStatus Status { get; init; }
+    public required string Status { get; init; }
     public string? Comment { get; init; }
 }
 
@@ -19,7 +19,9 @@ public class ChangeApplicationStatusCommandValidator : AbstractValidator<ChangeA
     public ChangeApplicationStatusCommandValidator()
     {
         RuleFor(c => c.JobApplicationId).NotEqual(Guid.Empty);
-        RuleFor(c => c.Status).IsInEnum();
+        RuleFor(c => c.Status)
+            .Must(ApplicationStatus.IsValid)
+            .WithMessage("Status must be a valid application status.");
         RuleFor(c => c.Comment).MaximumLength(500).When(x => x.Comment != null);
     }
 }
@@ -41,19 +43,21 @@ public class ChangeApplicationStatusCommandHandler(IJobApplicationRepository app
     private async Task<Either<JobApplicationException, JobApplication>> ChanceStatus(JobApplication application,
         ChangeApplicationStatusCommand request, CancellationToken cancellationToken)
     {
-        if (application.Status == request.Status)
+        var status = ApplicationStatus.From(request.Status);
+
+        if (application.Status == status)
         {
             return application;
         }
 
         try
         {
-            application.ChangeStatus(request.Status);
+            application.ChangeStatus(status);
 
             var history = ApplicationStatusHistory.New(
                 ApplicationStatusHistoryId.New(),
                 application.Id,
-                request.Status,
+                status,
                 request.Comment);
 
             return await applicationRepository.UpdateStatus(application, history, cancellationToken);

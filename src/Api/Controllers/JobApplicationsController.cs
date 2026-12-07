@@ -54,7 +54,7 @@ public class JobApplicationsController(
             EmploymentType = request.EmploymentType,
             Attributes = request.Attributes is null
                 ? null
-                : ApplicationAttributesDto.ToDomainModel(request.Attributes),
+                : ApplicationAttributesDto.ToCommandModel(request.Attributes),
             SkillIds = request.SkillIds
         };
 
@@ -80,7 +80,7 @@ public class JobApplicationsController(
             EmploymentType = request.EmploymentType,
             Attributes = request.Attributes is null
                 ? null
-                : ApplicationAttributesDto.ToDomainModel(request.Attributes),
+                : ApplicationAttributesDto.ToCommandModel(request.Attributes),
             SkillIds = request.SkillIds
         };
         var result = await sender.Send(input, cancellationToken);
@@ -197,14 +197,40 @@ public class JobApplicationsController(
         [FromBody] SearchJobApplicationDto request,
         CancellationToken cancellationToken)
     {
+        var errors = new Dictionary<string, string[]>();
+
+        if (request.Status is not null && !ApplicationStatus.IsValid(request.Status))
+        {
+            errors[nameof(request.Status)] = ["Status must be a valid application status."];
+        }
+
+        if (request.WorkFormat is not null && !WorkFormat.IsValid(request.WorkFormat))
+        {
+            errors[nameof(request.WorkFormat)] = ["Work format must be Remote, Hybrid, or Office."];
+        }
+
+        if (request.EmploymentType is not null && !EmploymentType.IsValid(request.EmploymentType))
+        {
+            errors[nameof(request.EmploymentType)] =
+                ["Employment type must be FullTime, PartTime, Internship, Freelance, or Contract."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return BadRequest(new ValidationProblemDetails(errors)
+            {
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+
         var applications = await applicationQueries.Filter(
             title: request.Title,
             description: request.Description,
             companyId: request.CompanyId is null ? null : new CompanyId(request.CompanyId.Value),
             skillId: request.SkillId is null ? null : new SkillId(request.SkillId.Value),
-            status: request.Status,
-            workFormat: request.WorkFormat,
-            employmentType: request.EmploymentType,
+            status: request.Status is null ? null : ApplicationStatus.From(request.Status),
+            workFormat: request.WorkFormat is null ? null : WorkFormat.From(request.WorkFormat),
+            employmentType: request.EmploymentType is null ? null : EmploymentType.From(request.EmploymentType),
             appliedAtFrom: request.AppliedAtFrom,
             appliedAtTo: request.AppliedAtTo,
             createdAtFrom: request.CreatedAtFrom.AsUtc(),

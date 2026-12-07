@@ -14,7 +14,7 @@ public static class JobApplicationsTestData
         DaysAgo(10),
         WorkFormat.Remote,
         EmploymentType.FullTime,
-        ApplicationAttributes.New(800, 1200, Currency.Usd, "Remote", "DOU", "https://jobs.dou.ua/first", 3, DaysAgo(-10)));
+        ApplicationAttributes.New(800, 1200, Currency.USD, "Remote", "DOU", "https://jobs.dou.ua/first", 3, DaysAgo(-10)));
 
     public static JobApplication SecondTestApplication(CompanyId companyId) => Create(
         companyId,
@@ -32,7 +32,7 @@ public static class JobApplicationsTestData
         DaysAgo(1),
         WorkFormat.Office,
         EmploymentType.FullTime,
-        ApplicationAttributes.New(2000, 3000, Currency.Eur, "Lviv", "LinkedIn", null, 5, null));
+        ApplicationAttributes.New(2000, 3000, Currency.EUR, "Lviv", "LinkedIn", null, 5, null));
 
     public static JobApplication Create(
         CompanyId companyId,
@@ -42,14 +42,14 @@ public static class JobApplicationsTestData
         WorkFormat? workFormat,
         EmploymentType? employmentType,
         ApplicationAttributes attributes,
-        ApplicationStatus status = ApplicationStatus.Applied,
+        ApplicationStatus? status = null,
         DateTime? createdAt = null)
         => JobApplication.New(
             id: JobApplicationId.New(),
             companyId: companyId,
             title: title,
             description: description,
-            status: status,
+            status: status ?? ApplicationStatus.Applied,
             workFormat: workFormat,
             employmentType: employmentType,
             appliedAt: appliedAt,

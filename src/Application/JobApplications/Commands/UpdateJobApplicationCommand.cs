@@ -15,9 +15,9 @@ public record UpdateJobApplicationCommand : IRequest<Either<JobApplicationExcept
     public required Guid JobApplicationId { get; init; }
     public required string Title { get; init; }
     public string? Description { get; init; }
-    public WorkFormat? WorkFormat { get; init; }
-    public EmploymentType? EmploymentType { get; init; }
-    public ApplicationAttributes? Attributes { get; init; }
+    public string? WorkFormat { get; init; }
+    public string? EmploymentType { get; init; }
+    public ApplicationAttributesCommandModel? Attributes { get; init; }
     public required IReadOnlyCollection<Guid> SkillIds { get; init; }
 }
 
@@ -105,9 +105,9 @@ public class UpdateJobApplicationCommandHandler(
             application.UpdateDetails(
                 request.Title,
                 request.Description,
-                request.WorkFormat,
-                request.EmploymentType,
-                request.Attributes);
+                request.WorkFormat is null ? null : WorkFormat.From(request.WorkFormat),
+                request.EmploymentType is null ? null : EmploymentType.From(request.EmploymentType),
+                request.Attributes?.ToDomainModel());
 
             var skillIds = request.SkillIds.Select(x => new SkillId(x)).ToList();
 

@@ -1,10 +1,11 @@
 ﻿using Application.Common.Validation;
+using Application.JobApplications.Commands;
 using Domain.Applications;
 using FluentValidation;
 
 namespace Application.JobApplications.Validators;
 
-public class ApplicationAttributesValidator : AbstractValidator<ApplicationAttributes>
+public class ApplicationAttributesValidator : AbstractValidator<ApplicationAttributesCommandModel>
 {
     public ApplicationAttributesValidator()
     {
@@ -21,7 +22,10 @@ public class ApplicationAttributesValidator : AbstractValidator<ApplicationAttri
             .WithMessage("Currency is required when salary is specified.")
             .When(x => x.SalaryMin.HasValue || x.SalaryMax.HasValue);
         
-        RuleFor(x => x.Currency).IsInEnum().When(x => x.Currency.HasValue);
+        RuleFor(x => x.Currency)
+            .Must(Currency.IsValid)
+            .When(x => x.Currency is not null)
+            .WithMessage("Currency must be USD, EUR, or UAH.");
 
         RuleFor(x => x.Location).MaximumLength(255);
         RuleFor(x => x.Source).MaximumLength(100);

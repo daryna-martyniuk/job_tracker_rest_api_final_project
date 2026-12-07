@@ -201,17 +201,17 @@ public class JobApplicationRepository(ApplicationDbContext context)
 
         if (status is not null)
         {
-            query = query.Where(x => x.Status == status.Value);
+            query = query.Where(x => x.Status == status);
         }
 
         if (workFormat is not null)
         {
-            query = query.Where(x => x.WorkFormat == workFormat.Value);
+            query = query.Where(x => x.WorkFormat == workFormat);
         }
 
         if (employmentType is not null)
         {
-            query = query.Where(x => x.EmploymentType == employmentType.Value);
+            query = query.Where(x => x.EmploymentType == employmentType);
         }
 
         if (appliedAtFrom is not null)

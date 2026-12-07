@@ -151,7 +151,7 @@ public class ApplicationsFilterTests : BaseIntegrationTest, IAsyncLifetime
     public async Task ShouldFilterByStatus()
     {
         // Arrange
-        var request = NoFilter() with { Status = ApplicationStatus.Interview };
+        var request = NoFilter() with { Status = "Interview" };
 
         // Act
         var ids = await FilterIdsAsync(request);
@@ -164,7 +164,7 @@ public class ApplicationsFilterTests : BaseIntegrationTest, IAsyncLifetime
     public async Task ShouldFilterByWorkFormat()
     {
         // Arrange
-        var request = NoFilter() with { WorkFormat = WorkFormat.Remote };
+        var request = NoFilter() with { WorkFormat = "Remote" };
 
         // Act
         var ids = await FilterIdsAsync(request);
@@ -177,7 +177,7 @@ public class ApplicationsFilterTests : BaseIntegrationTest, IAsyncLifetime
     public async Task ShouldFilterByEmploymentType()
     {
         // Arrange
-        var request = NoFilter() with { EmploymentType = EmploymentType.Internship };
+        var request = NoFilter() with { EmploymentType = "Internship" };
 
         // Act
         var ids = await FilterIdsAsync(request);
@@ -261,7 +261,7 @@ public class ApplicationsFilterTests : BaseIntegrationTest, IAsyncLifetime
         // Arrange
         var request = NoFilter() with
         {
-            WorkFormat = WorkFormat.Remote,
+            WorkFormat = "Remote",
             CompanyId = _globex.Id.Value
         };
 
@@ -296,6 +296,16 @@ public class ApplicationsFilterTests : BaseIntegrationTest, IAsyncLifetime
 
         // Assert
         ids.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ShouldRejectUnknownStatusFilter()
+    {
+        var request = NoFilter() with { Status = "Unknown" };
+
+        var response = await Client.PostAsJsonAsync("applications/filter", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     public async Task InitializeAsync()

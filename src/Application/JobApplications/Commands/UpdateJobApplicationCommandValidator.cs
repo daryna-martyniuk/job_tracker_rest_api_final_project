@@ -1,5 +1,6 @@
 ﻿using Application.Common.Validation;
 using Application.JobApplications.Validators;
+using Domain.Applications;
 using FluentValidation;
 
 namespace Application.JobApplications.Commands;
@@ -22,8 +23,14 @@ public class UpdateJobApplicationCommandValidator : AbstractValidator<UpdateJobA
             .MaximumLength(500)
             .When(x => x.Description is not null);
 
-        RuleFor(x => x.WorkFormat).IsInEnum().When(x => x.WorkFormat.HasValue);
-        RuleFor(x => x.EmploymentType).IsInEnum().When(x => x.EmploymentType.HasValue);
+        RuleFor(x => x.WorkFormat)
+            .Must(WorkFormat.IsValid)
+            .When(x => x.WorkFormat is not null)
+            .WithMessage("Work format must be Remote, Hybrid, or Office.");
+        RuleFor(x => x.EmploymentType)
+            .Must(EmploymentType.IsValid)
+            .When(x => x.EmploymentType is not null)
+            .WithMessage("Employment type must be FullTime, PartTime, Internship, Freelance, or Contract.");
 
         RuleFor(x => x.Attributes!)
             .SetValidator(new ApplicationAttributesValidator())

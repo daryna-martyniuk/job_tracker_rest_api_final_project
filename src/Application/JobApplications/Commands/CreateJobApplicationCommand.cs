@@ -2,7 +2,6 @@
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Common;
 using Application.Common.Interfaces.Repositories;
-using Application.JobApplications.Exceptions;
 using Domain.Applications;
 using Domain.Companies;
 using Domain.Skills;
@@ -19,9 +18,9 @@ public record CreateJobApplicationCommand : IRequest<Either<JobApplicationExcept
     public required string Title { get; init; }
     public string? Description { get; init; }
     public required DateOnly AppliedAt { get; init; }
-    public WorkFormat? WorkFormat { get; init; }
-    public EmploymentType? EmploymentType { get; init; }
-    public ApplicationAttributes? Attributes { get; init; }
+    public string? WorkFormat { get; init; }
+    public string? EmploymentType { get; init; }
+    public ApplicationAttributesCommandModel? Attributes { get; init; }
     public required IReadOnlyCollection<Guid> SkillIds { get; init; }
 }
 
@@ -84,11 +83,11 @@ public class CreateJobApplicationCommandHandler(
                 request.Title,
                 request.Description,
                 ApplicationStatus.Applied,
-                request.WorkFormat,
-                request.EmploymentType,
+                request.WorkFormat is null ? null : WorkFormat.From(request.WorkFormat),
+                request.EmploymentType is null ? null : EmploymentType.From(request.EmploymentType),
                 request.AppliedAt,
                 DateTime.UtcNow,
-                request.Attributes);
+                request.Attributes?.ToDomainModel());
 
             var firstStatus = ApplicationStatusHistory.New(
                 ApplicationStatusHistoryId.New(),

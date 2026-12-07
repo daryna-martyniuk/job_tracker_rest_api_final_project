@@ -22,7 +22,7 @@ RESTful веб-застосунок для обліку та відстежен�
 
 ## Доменна модель та атрибути сутностей
 
-Усі сутності мають приватні конструктори, фабричні методи `New(...)`, типізовані ідентифікатори (`JobApplicationId`, `CompanyId`, `SkillId`, `ApplicationDocumentId`, `ApplicationStatusHistoryId` на базі `record` поверх `Guid`) та зберігають часові мітки в UTC.
+Усі сутності мають приватні конструктори, фабричні методи `New(...)`, типізовані ідентифікатори (`JobApplicationId`, `CompanyId`, `SkillId`, `ApplicationDocumentId`, `ApplicationStatusHistoryId` на базі `record` поверх `Guid`) та зберігають часові мітки в UTC. `ApplicationStatus`, `WorkFormat`, `EmploymentType` і `Currency` — доменні Value Objects на базі `Domain.Common.ValueObject`.
 
 ### 1. `JobApplication` (основна сутність)
 
@@ -32,9 +32,9 @@ RESTful веб-застосунок для обліку та відстежен�
 | `CompanyId` | `CompanyId` | FK → `companies` (`OnDelete: Restrict`) |
 | `Title` | `string` | обов'язкове, 1–255 символів, унікальне |
 | `Description` | `string?` | необов'язкове, до 500 символів |
-| `Status` | `ApplicationStatus` | поточний статус (`Applied`, `Interview`, `Offer`, `Rejected` тощо) |
-| `WorkFormat` | `WorkFormat?` | формат роботи (`Remote`, `Hybrid`, `Office`) |
-| `EmploymentType` | `EmploymentType?` | тип зайнятості (`FullTime`, `PartTime`, `Contract`, `Internship`) |
+| `Status` | `ApplicationStatus` (Value Object) | поточний статус (`Applied`, `TestTask`, `Interview`, `Offer`, `Rejected`, `Withdrawn`) |
+| `WorkFormat` | `WorkFormat?` (Value Object) | формат роботи (`Remote`, `Hybrid`, `Office`) |
+| `EmploymentType` | `EmploymentType?` (Value Object) | тип зайнятості (`FullTime`, `PartTime`, `Internship`, `Freelance`, `Contract`) |
 | `AppliedAt` | `DateOnly` | дата подачі заявки |
 | `CreatedAt` | `DateTime` (UTC) | дата створення запису |
 | `UpdatedAt` | `DateTime?` (UTC) | оновлюється при зміні деталей або статусу |
@@ -48,7 +48,7 @@ RESTful веб-застосунок для обліку та відстежен�
 | --- | --- | --- |
 | `SalaryMin` (`salary_min`) | `decimal?` | `1500` |
 | `SalaryMax` (`salary_max`) | `decimal?` | `2500` |
-| `Currency` (`currency`) | `Currency?` | `USD` / `EUR` / `UAH` |
+| `Currency` (`currency`) | `Currency?` (Value Object) | `USD` / `EUR` / `UAH` |
 | `Location` (`location`) | `string?` | `"Kyiv / Remote"` |
 | `Source` (`source`) | `string?` | `"Djinni"`, `"LinkedIn"` |
 | `VacancyUrl` (`vacancy_url`) | `string?` | валідний `http`/`https` URL |
@@ -115,6 +115,7 @@ RESTful веб-застосунок для обліку та відстежен�
 * **Робота з файлами:** фізичні файли зберігаються через абстракцію `IFileStorage` (`LocalFileStorage`) за відносним шляхом `{applicationId}/{documentId}{extension}` відносно кореня сховища (`FileStorageSettings`). Дублікати файлів у межах однієї заявки блокуються за SHA-256 хешем вмісту (`409 Conflict`).
 * **Функціональна обробка помилок:** бізнес-помилки не кидаються винятками, а повертаються з обробників як `Either<TError, TResult>` (`LanguageExt`) і перетворюються у відповідні HTTP-статуси (`404`, `409`, `500`). Помилки валідації перехоплюються `ValidationExceptionFilter` та `EmptyGuidFilter` і повертаються у форматі `ValidationProblemDetails` (`400 Bad Request`).
 * **Фільтрація:** `POST /applications/filter` будує SQL-запит динамічно на стороні БД без відстеження змін (`AsNoTracking`), виконує регістронезалежний пошук підрядків (`ILike` з екрануванням спецсимволів `%` та `_`) і перевіряє включні межі дат у UTC.
+* **Smart Enums:** `ApplicationStatus`, `WorkFormat`, `EmploymentType` і `Currency` реалізовані як Value Objects на базі `Domain.Common.ValueObject`. Фабрики `From(...)` нормалізують регістр до канонічного значення, `IsValid(...)` використовується для FluentValidation, а EF Core зберігає їхні початкові рядкові значення для сумісності з PostgreSQL і JSON API.
 
 ---
 
@@ -179,6 +180,6 @@ dotnet test
 Архітектура проєкту підготовлена до наступних розширень:
 
 * **Користувачі та автентифікація (`User`):** додавання сутності користувача (`UserId`, `Email`, `PasswordHash`, `Role`), реєстрації, логіну та прив'язки заявок до конкретного власника (`UserId`), щоб кожен користувач бачив і редагував лише власні відгуки.
-* **Заміна `enum` на Value Objects:** переведення переліків (`ApplicationStatus`, `WorkFormat`, `EmploymentType`, `Currency`) у повноцінні доменні Value Objects (Smart Enums на базі `record`) з інкапсульованою валідацією та правилами допустимих переходів між статусами заявок.
+* **Правила переходів статусів:** додавання доменної перевірки допустимих переходів між етапами заявки.
 * **Аналітика та статистика:** агреговані звіти по конверсії етапів (кількість відгуків, співбесід, оферів за період) та нагадування про `ResponseDeadline`.
 * **Завантаження вакансій із зовнішнього API** для перегляду та швидкого створення відгуків.

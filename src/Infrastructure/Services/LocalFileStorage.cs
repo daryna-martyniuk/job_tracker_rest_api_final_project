@@ -10,7 +10,7 @@ public class LocalFileStorage(IOptions<FileStorageSettings> options) : IFileStor
     public async Task Save(string path, Stream content, CancellationToken cancellationToken)
     {
         var fullPath = ResolvePath(path);
-        Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         await using var file = File.Create(fullPath);
         await content.CopyToAsync(file, cancellationToken);
     }

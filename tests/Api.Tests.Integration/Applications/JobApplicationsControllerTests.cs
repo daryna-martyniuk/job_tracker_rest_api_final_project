@@ -22,8 +22,8 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
             Title: title,
             Description: NewApplication.Description,
             AppliedAt: NewApplication.AppliedAt,
-            WorkFormat: NewApplication.WorkFormat,
-            EmploymentType: NewApplication.EmploymentType,
+            WorkFormat: NewApplication.WorkFormat?.ToString(),
+            EmploymentType: NewApplication.EmploymentType?.ToString(),
             Attributes: ApplicationAttributesDto.FromDomainModel(NewApplication.Attributes),
             SkillIds: skillIds);
 
@@ -41,7 +41,7 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
 
         var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>();
         dto.Should().NotBeNull();
-        dto!.Status.Should().Be(ApplicationStatus.Applied);
+        dto!.Status.Should().Be(ApplicationStatus.Applied.ToString());
         dto.CompanyName.Should().Be(Company.Name);
         dto.Skills.Select(x => x.Id).Should().BeEquivalentTo(new[] { FirstSkill.Id.Value, ThirdSkill.Id.Value });
 
@@ -161,7 +161,7 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
     public async Task ShouldNotCreateApplicationBecauseSalaryRangeIsInvalid()
     {
         // Arrange
-        var attributes = new ApplicationAttributesDto(2000, 1000, Currency.Usd, null, null, null, null, null);
+        var attributes = new ApplicationAttributesDto(2000, 1000, Currency.USD.ToString(), null, null, null, null, null);
         var request = CreateRequest(NewApplication.Title, [FirstSkill.Id.Value]) with { Attributes = attributes };
 
         // Act
@@ -171,6 +171,60 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await Context.JobApplications.CountAsync()).Should().Be(2);
         
+    }
+
+    [Fact]
+    public async Task ShouldNotCreateApplicationBecauseWorkFormatIsInvalid()
+    {
+        var request = CreateRequest(NewApplication.Title, [FirstSkill.Id.Value]) with { WorkFormat = "Onsite" };
+
+        var response = await Client.PostAsJsonAsync(ApplicationsRoute, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ShouldNotCreateApplicationBecauseEmploymentTypeIsInvalid()
+    {
+        var request = CreateRequest(NewApplication.Title, [FirstSkill.Id.Value]) with { EmploymentType = "Permanent" };
+
+        var response = await Client.PostAsJsonAsync(ApplicationsRoute, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ShouldNotCreateApplicationBecauseCurrencyIsInvalid()
+    {
+        var attributes = new ApplicationAttributesDto(null, null, "GBP", null, null, null, null, null);
+        var request = CreateRequest(NewApplication.Title, [FirstSkill.Id.Value]) with { Attributes = attributes };
+
+        var response = await Client.PostAsJsonAsync(ApplicationsRoute, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ShouldNormalizeWorkFormatAndCurrencyCase()
+    {
+        var attributes = new ApplicationAttributesDto(800, 1200, "usd", null, null, null, null, null);
+        var request = CreateRequest(NewApplication.Title, [FirstSkill.Id.Value]) with
+        {
+            WorkFormat = "remote",
+            Attributes = attributes
+        };
+
+        var response = await Client.PostAsJsonAsync(ApplicationsRoute, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>();
+        dto.Should().NotBeNull();
+        dto!.WorkFormat.Should().Be("Remote");
+        dto.Attributes.Currency.Should().Be("USD");
+
+        var application = await Context.JobApplications.SingleAsync(x => x.Id == new JobApplicationId(dto.Id));
+        application.WorkFormat.Should().Be(WorkFormat.Remote);
+        application.Attributes.Currency.Should().Be(Currency.USD);
     }
     
         [Fact]
@@ -208,7 +262,7 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
         var existing = dtos!.Single(x => x.Id == ExistingApplication.Id.Value);
 
         existing.Documents.Select(x => x.Id).Should().BeEquivalentTo(new[] { document.Id.Value });
-        existing.StatusHistory.Should().ContainSingle(x => x.Status == ApplicationStatus.Applied);
+        existing.StatusHistory.Should().ContainSingle(x => x.Status == ApplicationStatus.Applied.ToString());
     }
 
     [Fact]
@@ -225,7 +279,7 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
         dto!.Id.Should().Be(ExistingApplication.Id.Value);
         dto.Title.Should().Be(ExistingApplication.Title);
         dto.CompanyName.Should().Be(Company.Name);
-        dto.WorkFormat.Should().Be(ExistingApplication.WorkFormat);
+        dto.WorkFormat.Should().Be(ExistingApplication.WorkFormat?.ToString());
         dto.Attributes.SalaryMin.Should().Be(ExistingApplication.Attributes.SalaryMin);
         dto.Skills.Should().HaveCount(2);
     }
@@ -255,8 +309,8 @@ public class JobApplicationsControllerTests(IntegrationTestWebFactory factory) :
     => new(
         Title: title,
         Description: "Updated description",
-        WorkFormat: WorkFormat.Office,
-        EmploymentType: EmploymentType.Contract,
+        WorkFormat: WorkFormat.Office.ToString(),
+        EmploymentType: EmploymentType.Contract.ToString(),
         Attributes: ApplicationAttributesDto.FromDomainModel(NewApplication.Attributes),
         SkillIds: skillIds);
 
