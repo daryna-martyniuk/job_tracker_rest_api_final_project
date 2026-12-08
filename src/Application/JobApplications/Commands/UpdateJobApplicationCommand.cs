@@ -48,7 +48,7 @@ public class UpdateJobApplicationCommandHandler(
 
             return result;
         }
-        catch (Exception exception)
+        catch (Exception exception) // помилка поза Process
         {
             await transaction.TryRollback(cancellationToken);
 

@@ -14,14 +14,6 @@ public record DeleteApplicationDocumentCommand : IRequest<Either<JobApplicationE
     public required Guid DocumentId { get; init; }
 }
 
-public class DeleteApplicationDocumentCommandValidator : AbstractValidator<DeleteApplicationDocumentCommand>
-{
-    public DeleteApplicationDocumentCommandValidator()
-    {
-        RuleFor(x => x.JobApplicationId).NotEqual(Guid.Empty);
-        RuleFor(x => x.DocumentId).NotEqual(Guid.Empty);
-    }
-}
 
 public class DeleteApplicationDocumentCommandHandler(
     IJobApplicationRepository applicationRepository,

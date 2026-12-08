@@ -1,15 +1,16 @@
 ﻿using Application.Common.Validation;
+using Application.JobApplications.Commands;
 using Application.JobApplications.Validators;
 using Domain.Applications;
 using FluentValidation;
 
-namespace Application.JobApplications.Commands;
+namespace Application.JobApplications.Validators;
 
-public class CreateJobApplicationCommandValidator : AbstractValidator<CreateJobApplicationCommand>
+public class UpdateJobApplicationCommandValidator : AbstractValidator<UpdateJobApplicationCommand>
 {
-    public CreateJobApplicationCommandValidator()
+    public UpdateJobApplicationCommandValidator()
     {
-        RuleFor(x => x.CompanyId).NotEqual(Guid.Empty);
+        RuleFor(x => x.JobApplicationId).NotEqual(Guid.Empty);
 
         RuleFor(x => x.Title)
             .NotEmpty()
@@ -22,11 +23,6 @@ public class CreateJobApplicationCommandValidator : AbstractValidator<CreateJobA
             .MinimumLength(3)
             .MaximumLength(500)
             .When(x => x.Description is not null);
-
-        RuleFor(x => x.AppliedAt)
-            .NotEmpty()
-            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1))
-            .WithMessage("Applied date cannot be in the future.");
 
         RuleFor(x => x.WorkFormat)
             .Must(WorkFormat.IsValid)
@@ -49,4 +45,3 @@ public class CreateJobApplicationCommandValidator : AbstractValidator<CreateJobA
         RuleForEach(x => x.SkillIds).NotEqual(Guid.Empty);
     }
 }
-

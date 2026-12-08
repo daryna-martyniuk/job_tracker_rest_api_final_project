@@ -25,7 +25,7 @@ public class JobApplicationRepository(ApplicationDbContext context)
             .ToListAsync(cancellationToken);
     }
     
-    // для редагування (AsNoTracking?)
+    // для читання
     async Task<Option<JobApplication>> IJobApplicationQueries.GetById(JobApplicationId id, CancellationToken cancellationToken)
     {
         var entity = await context.JobApplications
@@ -41,7 +41,7 @@ public class JobApplicationRepository(ApplicationDbContext context)
         return entity ?? Option<JobApplication>.None;
     }
     
-    // для читання
+    // для редагування
     public async Task<Option<JobApplication>> GetById(JobApplicationId id, CancellationToken cancellationToken)
     {
         var entity = await context.JobApplications

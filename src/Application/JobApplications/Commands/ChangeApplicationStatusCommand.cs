@@ -14,17 +14,6 @@ public record ChangeApplicationStatusCommand : IRequest<Either<JobApplicationExc
     public string? Comment { get; init; }
 }
 
-public class ChangeApplicationStatusCommandValidator : AbstractValidator<ChangeApplicationStatusCommand>
-{
-    public ChangeApplicationStatusCommandValidator()
-    {
-        RuleFor(c => c.JobApplicationId).NotEqual(Guid.Empty);
-        RuleFor(c => c.Status)
-            .Must(ApplicationStatus.IsValid)
-            .WithMessage("Status must be a valid application status.");
-        RuleFor(c => c.Comment).MaximumLength(500).When(x => x.Comment != null);
-    }
-}
 
 public class ChangeApplicationStatusCommandHandler(IJobApplicationRepository applicationRepository)
     : IRequestHandler<ChangeApplicationStatusCommand, Either<JobApplicationException, JobApplication>>

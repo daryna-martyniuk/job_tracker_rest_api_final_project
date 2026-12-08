@@ -2,6 +2,7 @@
 using System.Net.Http.Json;
 using Api.Dtos;
 using Application.JobApplications.Commands;
+using Application.JobApplications.Validators;
 using Domain.Applications;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;

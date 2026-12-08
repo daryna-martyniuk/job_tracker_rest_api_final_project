@@ -13,13 +13,7 @@ public record DeleteJobApplicationCommand : IRequest<Either<JobApplicationExcept
     public required Guid JobApplicationId { get; init; }
 }
 
-public class DeleteJobApplicationCommandValidator : AbstractValidator<DeleteJobApplicationCommand>
-{
-    public DeleteJobApplicationCommandValidator()
-    {
-        RuleFor(x => x.JobApplicationId).NotEqual(Guid.Empty);
-    }
-}
+
 
 public class DeleteJobApplicationCommandHandler(IJobApplicationRepository applicationRepository,
     IFileStorage fileStorage,

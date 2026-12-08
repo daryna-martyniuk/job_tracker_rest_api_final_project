@@ -17,29 +17,6 @@ public record UpdateCompanyCommand : IRequest<Either<CompanyException, Company>>
     public string? Notes { get; init; }
 }
 
-public class UpdateCompanyCommandValidator : AbstractValidator<UpdateCompanyCommand>
-{
-    public UpdateCompanyCommandValidator()
-    {
-        RuleFor(x => x.CompanyId).NotEqual(Guid.Empty);
-
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MaximumLength(255)
-            .Must(TextValidation.HasNoOuterWhitespaces)
-            .WithMessage("Name must not start or end with whitespace.");
-
-        RuleFor(x => x.Website!)
-            .MaximumLength(500)
-            .Must(UrlValidation.IsAbsoluteHttpUrl)
-            .WithMessage("Website must be a valid http or https URL.")
-            .When(x => !string.IsNullOrWhiteSpace(x.Website));
-
-        RuleFor(x => x.Notes!)
-            .MaximumLength(4000)
-            .When(x => x.Notes is not null);
-    }
-}
 
 public class UpdateCompanyCommandHandler(ICompanyRepository companyRepository)
     : IRequestHandler<UpdateCompanyCommand, Either<CompanyException, Company>>
